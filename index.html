@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DROPIT ANALYSER - XRPL Memecoin CA Analyzer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #1e293b;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .title i { color: #ff6b6b; margin-right: 15px; }
+        
+        .subtitle {
+            color: #6b7280;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(45deg, #22c55e, #16a34a);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .input-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .input-title {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1e293b;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+            align-items: end;
+        }
+        
+        .input-wrapper {
+            flex: 1;
+        }
+        
+        .label {
+            display: block;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .ca-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s ease;
+        }
+        
+        .ca-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .analyze-btn {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 160px;
+            justify-content: center;
+        }
+        
+        .analyze-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .examples {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .examples h4 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .example-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .example-ca {
+            background: #f3f4f6;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .example-ca:hover {
+            background: #e5e7eb;
+            border-color: #667eea;
+            transform: translateY(-1px);
+        }
+        
+        .status {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .status.show { display: block; }
+        .status.loading { color: #f59e0b; }
+        .status.success { color: #22c55e; }
+        .status.error { color: #ef4444; }
+        
+        .results {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: none;
+        }
+        
+        .results.show { display: block; }
+        
+        .results-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .token-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .token-avatar {
+            width: 70px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .token-details h2 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .token-details p {
+            opacity: 0.9;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+        }
+        
+        .stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .stat-label {
+            opacity: 0.8;
+            font-size: 14px;
+        }
+        
+        .actions {
+            background: #f8fafc;
+            padding: 25px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .download-btn {
+            background: #22c55e;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: #16a34a;
+            transform: translateY(-2px);
+        }
+        
+        .search-container {
+            position: relative;
+            max-width: 300px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 10px 40px 10px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+        }
+        
+        .table-container {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .holders-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .holders-table th {
+            background: #f8fafc;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .holders-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .holders-table tbody tr:hover {
+            background: #f8fafc;
+        }
+        
+        .rank { font-weight: bold; color: #667eea; }
+        .address { font-family: 'Courier New', monospace; font-size: 13px; }
+        .balance { font-weight: 600; color: #1f2937; }
+        .percentage { font-weight: 600; color: #059669; }
+        
+        .explorer-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .explorer-link:hover { text-decoration: underline; }
+        
+        @media (max-width: 768px) {
+            .input-group { flex-direction: column; }
+            .token-info { flex-direction: column; }
+            .actions { flex-direction: column; gap: 15px; }
+            .stats { grid-template-columns: 1fr 1fr; }
+            .example-list { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">
+                <i class="fas fa-rocket"></i>
+                DROPIT ANALYSER
+            </div>
+            <div class="subtitle">
+                Drop any XRPL memecoin Contract Address and get instant holder analysis from the blockchain
+            </div>
+            <div class="live-badge">
+                <i class="fas fa-wifi"></i>
+                LIVE BLOCKCHAIN DATA
+            </div>
+        </div>
+
+        <div class="input-section">
+            <h2 class="input-title">Drop Your XRPL Memecoin Contract Address</h2>
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <label class="label">Contract Address (Issuer Address)</label>
+                    <input type="text" class="ca-input" id="caInput" placeholder="r... (XRPL issuer address)" maxlength="50">
+                </div>
+                <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">
+                    <i class="fas fa-search"></i>
+                    DROP IT & ANALYZE
+                </button>
+            </div>
+
+            <div class="examples">
+                <h4>Popular XRPL Memecoins:</h4>
+                <div class="example-list">
+                    <div class="example-ca" onclick="fillCA('rJWBaKCpQw8Su6SLwdo7Wso45ByqEUBi7t')">XFLOKI: rJWBaKCpQw8Su6SLwdo7Wso45ByqEUBi7t</div>
+                    <div class="example-ca" onclick="fillCA('rEhKZcz5Ndjm9BzZmmKrtvhXPnSWByssDv')">XSHIB: rEhKZcz5Ndjm9BzZmmKrtvhXPnSWByssDv</div>
+                    <div class="example-ca" onclick="fillCA('rSOLOLjQUet45SbYsBWGXnHBrX2hq1h2')">SOLO: rSOLOLjQUet45SbYsBWGXnHBrX2hq1h2</div>
+                    <div class="example-ca" onclick="fillCA('rCSCManTZ8ME9EoLrSHHYKW8PPwWMgkwr')">CSC: rCSCManTZ8ME9EoLrSHHYKW8PPwWMgkwr</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="status" id="status"></div>
+
+        <div class="results" id="results">
+            <div class="results-header">
+                <div class="token-info">
+                    <div class="token-avatar" id="avatar">🚀</div>
+                    <div class="token-details">
+                        <h2 id="tokenName">Memecoin</h2>
+                        <p id="tokenCA">Loading...</p>
+                    </div>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="totalHolders">0</div>
+                        <div class="stat-label">Total Holders</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="totalSupply">0</div>
+                        <div class="stat-label">Total Supply</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">MAINNET</div>
+                        <div class="stat-label">Network</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="updated">Now</div>
+                        <div class="stat-label">Updated</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="download-btn" onclick="download()">
+                    <i class="fas fa-download"></i>
+                    DOWNLOAD HOLDERS (.CSV)
+                </button>
+                
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search addresses..." onkeyup="filter()">
+                    <i class="fas fa-search search-icon"></i>
+                </div>
+                
+                <div style="color: #6b7280; font-size: 14px;">
+                    <strong id="count">0</strong> holders
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="holders-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Address</th>
+                            <th>Balance</th>
+                            <th>Percentage</th>
+                            <th>Explorer</th>
+                        </tr>
+                    </thead>
+                    <tbody id="holdersBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // NO EXTERNAL LIBRARIES - DIRECT XRPL API CALLS
+        let data = null;
+        let holders = [];
+        let filtered = [];
+
+        // XRPL API endpoints
+        const XRPL_ENDPOINTS = [
+            'https://xrplcluster.com',
+            'https://s1.ripple.com:51234',
+            'https://s2.ripple.com:51234'
+        ];
+
+        // Simple XRPL address validation
+        function isValidXRPLAddress(address) {
+            return /^r[1-9A-HJ-NP-Za-km-z]{25,34}$/.test(address);
+        }
+
+        // Convert hex currency to string
+        function hexToString(hex) {
+            if (hex.length <= 6) return hex;
+            try {
+                let str = '';
+                for (let i = 0; i < hex.length; i += 2) {
+                    const char = String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+                    if (char !== '\0') str += char;
+                }
+                return str.trim() || hex.substring(0, 6);
+            } catch (e) {
+                return hex.substring(0, 6);
+            }
+        }
+
+        // Make XRPL API call
+        async function callXRPLAPI(method, params) {
+            const payload = {
+                method: method,
+                params: [params]
+            };
+
+            for (const endpoint of XRPL_ENDPOINTS) {
+                try {
+                    console.log(`🔍 Trying endpoint: ${endpoint}`);
+                    
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    
+                    const result = await response.json();
+                    
+                    if (result.result && result.result.status === 'success') {
+                        console.log('✅ API call successful');
+                        return result.result;
+                    }
+                    
+                    throw new Error(result.result?.error_message || 'API error');
+                    
+                } catch (error) {
+                    console.log(`❌ Endpoint ${endpoint} failed:`, error.message);
+                    continue;
+                }
+            }
+            
+            throw new Error('All XRPL endpoints failed');
+        }
+
+        function fillCA(address) {
+            document.getElementById('caInput').value = address;
+        }
+
+        async function analyze() {
+            const ca = document.getElementById('caInput').value.trim();
+            
+            if (!ca) {
+                alert('Please enter a Contract Address');
+                return;
+            }
+
+            if (!isValidXRPLAddress(ca)) {
+                showStatus('❌ Invalid XRPL address format', 'error');
+                return;
+            }
+
+            setAnalyzing(true);
+            showStatus('🔍 Connecting to XRPL blockchain and fetching real data...', 'loading');
+            
+            try {
+                console.log('🚀 Analyzing CA:', ca);
+
+                // Get account info to verify it exists
+                const accountInfo = await callXRPLAPI('account_info', {
+                    account: ca,
+                    ledger_index: 'validated'
+                });
+
+                console.log('✅ Account verified');
+
+                // Get trustlines (holders)
+                const trustlines = await callXRPLAPI('account_lines', {
+                    account: ca,
+                    ledger_index: 'validated'
+                });
+
+                console.log('📊 Processing holder data...');
+
+                holders = [];
+                let supply = 0;
+                const currencies = new Set();
+
+                if (trustlines.lines) {
+                    trustlines.lines.forEach(line => {
+                        const balance = Math.abs(parseFloat(line.balance));
+                        if (balance > 0) {
+                            holders.push({
+                                address: line.account,
+                                balance: balance,
+                                currency: line.currency
+                            });
+                            supply += balance;
+                            currencies.add(line.currency);
+                        }
+                    });
+                }
+
+                let mainCurrency = Array.from(currencies)[0] || 'TOKEN';
+                if (mainCurrency.length > 6) {
+                    mainCurrency = hexToString(mainCurrency);
+                }
+
+                holders.sort((a, b) => b.balance - a.balance);
+                holders = holders.map((holder, i) => ({
+                    ...holder,
+                    rank: i + 1,
+                    percentage: supply > 0 ? ((holder.balance / supply) * 100).toFixed(4) : '0'
+                }));
+
+                data = {
+                    ca: ca,
+                    currency: mainCurrency,
+                    holders: holders.length,
+                    supply: supply
+                };
+
+                filtered = [...holders];
+                displayResults();
+                showStatus(`✅ SUCCESS! Found ${holders.length} holders with ${supply.toLocaleString()} total tokens`, 'success');
+
+            } catch (error) {
+                console.error('❌ Analysis failed:', error);
+                showStatus(`❌ Failed to analyze: ${error.message}`, 'error');
+            } finally {
+                setAnalyzing(false);
+            }
+        }
+
+        function displayResults() {
+            document.getElementById('tokenName').textContent = data.currency + ' Token';
+            document.getElementById('tokenCA').textContent = data.ca;
+            document.getElementById('avatar').textContent = data.currency.charAt(0);
+            document.getElementById('totalHolders').textContent = data.holders.toLocaleString();
+            document.getElementById('totalSupply').textContent = data.supply.toLocaleString();
+            document.getElementById('updated').textContent = new Date().toLocaleTimeString();
+            document.getElementById('count').textContent = data.holders.toLocaleString();
+
+            displayTable();
+            document.getElementById('results').classList.add('show');
+        }
+
+        function displayTable() {
+            const tbody = document.getElementById('holdersBody');
+            tbody.innerHTML = '';
+            
+            filtered.forEach(holder => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td class="rank">#${holder.rank}</td>
+                    <td class="address">${holder.address}</td>
+                    <td class="balance">${holder.balance.toLocaleString()} ${data.currency}</td>
+                    <td class="percentage">${holder.percentage}%</td>
+                    <td><a href="https://xrpscan.com/account/${holder.address}" target="_blank" class="explorer-link">View</a></td>
+                `;
+            });
+        }
+
+        function filter() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            filtered = holders.filter(h => h.address.toLowerCase().includes(search));
+            displayTable();
+            document.getElementById('count').textContent = filtered.length.toLocaleString();
+        }
+
+        function download() {
+            if (!holders.length) {
+                alert('No data to download');
+                return;
+            }
+
+            const csv = [
+                '# XRPL MEMECOIN HOLDERS - REAL BLOCKCHAIN DATA',
+                `# Contract Address: ${data.ca}`,
+                `# Token: ${data.currency}`,
+                `# Total Holders: ${data.holders}`,
+                `# Total Supply: ${data.supply}`,
+                `# Export Date: ${new Date().toISOString()}`,
+                `# Data Source: XRPL Blockchain Direct API`,
+                '',
+                'Rank,Address,Balance,Percentage,Currency',
+                ...holders.map(h => `${h.rank},"${h.address}",${h.balance},${h.percentage}%,${h.currency}`)
+            ].join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `XRPL_${data.currency}_HOLDERS_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showStatus('✅ Download completed!', 'success');
+        }
+
+        function setAnalyzing(analyzing) {
+            const btn = document.getElementById('analyzeBtn');
+            btn.disabled = analyzing;
+            btn.innerHTML = analyzing ? 
+                '<i class="fas fa-spinner fa-spin"></i> DROPPING & ANALYZING...' :
+                '<i class="fas fa-search"></i> DROP IT & ANALYZE';
+        }
+
+        function showStatus(msg, type) {
+            const status = document.getElementById('status');
+            status.innerHTML = `<i class="fas fa-${type === 'loading' ? 'spinner fa-spin' : type === 'success' ? 'check' : 'times'}"></i> ${msg}`;
+            status.className = `status show ${type}`;
+            if (type === 'success') setTimeout(() => status.classList.remove('show'), 3000);
+        }
+
+        // Enter key support
+        document.getElementById('caInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') analyze();
+        });
+
+        console.log('🚀 DROPIT ANALYSER Ready - Drop your CA and get instant results!');
+    </script>
+</body>
+</html>
